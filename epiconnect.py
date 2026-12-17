@@ -1,9 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# ==========================================
 # 1. Simulation parameters
-# ==========================================
+
 T: float = 100.0
 dt: float = 0.1
 n_simulations: int = 100
@@ -23,9 +22,8 @@ n_R: int = 0
 n_E: int = 0  # W modelu SIR zawsze 0
 
 
-# ==========================================
 # 2. Funkcja pojedynczej / wielokrotnej symulacji SIR
-# ==========================================
+
 def run_sir_simulation(
         T: float = 100.0,
         dt: float = 0.1,
@@ -58,9 +56,7 @@ def run_sir_simulation(
     # Simulation results (lista wszystkich słowników dla n symulacji)
     results: list[dict] = []
 
-    # ---------------------------------------------------------
     # PĘTLA 1: Liczba symulacji (Monte Carlo)
-    # ---------------------------------------------------------
     for sim in range(n_simulations):
         time: float = 0.0
 
@@ -81,9 +77,7 @@ def run_sir_simulation(
             "R": [int(np.sum(states == STATE_R))],
         }
 
-        # ---------------------------------------------------------
         # PĘTLA 2: Liczba kroków czasowych
-        # ---------------------------------------------------------
         for step in range(n_steps):
             current_I = trajectory["I"][-1]
 
@@ -99,9 +93,7 @@ def run_sir_simulation(
             # Losujemy z góry liczby z przedziału [0, 1) dla wszystkich N osobników w tym kroku
             random_draws = rng.random(N)
 
-            # ---------------------------------------------------------
             # PĘTLA 3: Liczba osobników w populacji
-            # ---------------------------------------------------------
             for i in range(N):
                 current_state = states[i]
 
@@ -110,7 +102,7 @@ def run_sir_simulation(
                     if contact_network is None:
                         p_infect = p_infect_uniform
                     else:
-                        # GOTOWY HAK POD SIEĆ KONTAKTÓW:
+                        # POD SIEĆ KONTAKTÓW:
                         # Liczymy, ilu sąsiadów osobnika `i` w grafie ma obecnie stan STATE_I
                         neighbors = list(contact_network.neighbors(i))
                         infected_neighbors = sum(1 for nb in neighbors if states[nb] == STATE_I)
@@ -146,11 +138,6 @@ def run_sir_simulation(
 
     return results
 
-
-import numpy as np
-import matplotlib.pyplot as plt
-
-
 def plot_sir_results(results: list[dict], show_all_trajectories: bool = True) -> None:
     """
     Rysuje wykresy dynamiki epidemii SIR dla wyników symulacji Monte Carlo.
@@ -180,9 +167,7 @@ def plot_sir_results(results: list[dict], show_all_trajectories: bool = True) ->
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
 
-    # =========================================================================
     # WYKRES 1: Pełny przebieg S, I, R (średnia + odchylenie standardowe)
-    # =========================================================================
     ax1 = axes[0]
 
     for label, mean, std, color, name in [
@@ -205,9 +190,7 @@ def plot_sir_results(results: list[dict], show_all_trajectories: bool = True) ->
     ax1.grid(True, linestyle="--", alpha=0.5)
     ax1.legend(loc="right")
 
-    # =========================================================================
     # WYKRES 2: Krzywa zakażeń I(t) — porównanie pojedynczych realizacji
-    # =========================================================================
     ax2 = axes[1]
 
     if show_all_trajectories:
@@ -237,9 +220,9 @@ def plot_sir_results(results: list[dict], show_all_trajectories: bool = True) ->
 
     plt.tight_layout()
     plt.show()
-# ==========================================
-# 3. Uruchomienie i szybka weryfikacja
-# ==========================================
+
+# 3. Uruchomienie i weryfikacja
+
 if __name__ == "__main__":
     results = run_sir_simulation(
         T=T,
